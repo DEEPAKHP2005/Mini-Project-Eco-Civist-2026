@@ -1,0 +1,205 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f5f8f5;
+    color: #203b2b;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 8%;
+    background: white;
+}
+
+nav a {
+    text-decoration: none;
+    color: #203b2b;
+    margin-left: 20px;
+}
+
+.hero {
+    text-align: center;
+    padding: 100px 20px;
+    background: #e4f1e5;
+}
+
+.hero h1 {
+    font-size: 38px;
+    margin-bottom: 20px;
+}
+
+.hero p {
+    margin-bottom: 25px;
+}
+
+.btn {
+    display: inline-block;
+    background: #21834b;
+    color: white;
+    padding: 13px 25px;
+    border-radius: 8px;
+    text-decoration: none;
+}
+
+section {
+    padding: 55px 8%;
+    text-align: center;
+}
+
+.cards {
+    display: flex;
+    justify-content: center;
+    gap: 25px;
+    margin-top: 30px;
+    flex-wrap: wrap;
+}
+
+.card {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    width: 260px;
+    box-shadow: 0 3px 12px #00000010;
+}
+
+.card a {
+    display: inline-block;
+    margin-top: 20px;
+    color: #21834b;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    background: #203b2b;
+    color: white;
+}
+/* Role card hover effect */
+.card {
+    background-color: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+
+    transition: all 1s ease;
+    cursor: pointer;
+}
+
+.card:hover {
+    transform: translateY(-10px);
+    box-shadow: 4px 0 10px green;
+    border: 0.2px solid #16a34a;
+    background-color: rgb(240, 253, 244);
+}
+
+/* Card heading hover */
+.card:hover h3 {
+    color: black;
+
+}
+.role-link {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+}
+
+.auth-page {
+    display: flex;
+    justify-content: center;
+    padding: 48px 20px;
+    text-align: left;
+}
+
+.auth-card {
+    width: min(100%, 480px);
+    padding: 30px;
+    border-radius: 12px;
+    background: white;
+    box-shadow: 0 3px 12px #00000010;
+}
+
+.auth-card h1,
+.auth-form h2 {
+    margin-bottom: 12px;
+}
+
+.auth-intro,
+.auth-hint,
+.auth-note {
+    margin-bottom: 18px;
+    line-height: 1.5;
+}
+
+.auth-card label {
+    display: block;
+    margin: 12px 0 6px;
+    font-weight: 600;
+}
+
+.auth-card input,
+.auth-card select {
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 10px;
+    border: 1px solid #aeb9af;
+    border-radius: 6px;
+    font: inherit;
+}
+
+.auth-form {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid #e1e8e2;
+}
+
+.auth-form button {
+    margin-top: 18px;
+    padding: 11px 18px;
+    border: 0;
+    border-radius: 6px;
+    background: #21834b;
+    color: white;
+    font: inherit;
+    cursor: pointer;
+}
+
+.auth-form button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.auth-dashboard-link {
+    margin-top: 16px;
+}
+
+.auth-dashboard-link[hidden] {
+    display: none;
+}
+
+.auth-message {
+    min-height: 1.5em;
+    margin-top: 16px;
+    line-height: 1.5;
+}
+
+.auth-message.error {
+    color: #a11b1b;
+}
+
+.auth-message.success {
+    color: #14532d;
+}
+
+.auth-note {
+    margin: 12px 0 0;
+    color: #526357;
+    font-size: 0.9rem;
+}

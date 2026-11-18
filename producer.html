@@ -1,0 +1,495 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Producer Dashboard | EcoTrack</title>
+
+    <link rel="stylesheet" href="producer.css">
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <h2>🌿 EcoTrack</h2>
+
+        <nav>
+            <a href="#" class="active">Dashboard</a>
+            <a href="#register">Register Product</a>
+            <a href="#products">My Products</a>
+            <a href="#batches">Manage Batches</a>
+            <a href="#deliver">Deliver Products</a>
+            <a href="#qr">QR Codes</a>
+            <a href="#profile">My Profile</a>
+            <a href="#ingredients">Ingredients & Nutrition</a>
+        </nav>
+
+        <a href="index.html" class="logout" data-logout>Logout</a>
+    </aside>
+
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Producer Dashboard</h1>
+                <p>Manage your products and track their lifecycle.</p>
+            </div>
+
+            <div class="profile">
+                <span>👤</span>
+                <div>
+                    <strong id="producerHeaderName">Producer</strong>
+                    <small>Manufacturer</small>
+                </div>
+            </div>
+        </header>
+
+
+        <!-- Dashboard Cards -->
+        <section class="stats">
+
+            <div class="stat-card">
+                <h3>Total Products</h3>
+                <h2 id="totalProducts">0</h2>
+                <p>Registered products</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Total Batches</h3>
+                <h2 id="totalBatches">0</h2>
+                <p>Created batches</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>QR Codes</h3>
+                <h2 id="totalQrCodes">0</h2>
+                <p>Generated codes</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Connected Sellers</h3>
+                <h2 id="connectedSellers">0</h2>
+                <p>Sellers receiving deliveries</p>
+            </div>
+
+        </section>
+
+
+        <!-- Register Product -->
+        <section class="section" id="register">
+
+            <h2>Register New Product</h2>
+            <p class="description">
+                Enter product information to register a new product.
+            </p>
+
+            <form class="product-form" id="productForm">
+
+                <div class="form-group">
+                    <label for="productName">Product Name</label>
+                    <input type="text" id="productName" placeholder="Enter product name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="productId">Product ID</label>
+                    <input type="text" id="productId" placeholder="Enter unique product ID" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="brandName">Brand Name</label>
+                    <input type="text" id="brandName" placeholder="Enter brand name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="productCategory">Category</label>
+                    <select id="productCategory" required>
+                        <option value="">Select Category</option>
+                        <option>Food</option>
+                        <option>Beverages</option>
+                        <option>Personal Care</option>
+                        <option>Household</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="productPrice">Unit Price (₹)</label>
+                    <input type="number" id="productPrice" min="0" step="0.01" placeholder="Enter price per unit" required>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="productDescription">Product Description</label>
+                    <textarea id="productDescription" placeholder="Enter product description" required></textarea>
+                </div>
+
+                <button type="submit">Register Product</button>
+
+            </form>
+            <p id="productMessage" class="form-message" role="status" aria-live="polite"></p>
+        </section>
+
+
+        <!-- Products -->
+        <section class="section" id="products">
+
+            <h2>My Products</h2>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Product ID</th>
+                            <th>Product Name</th>
+                            <th>Category</th>
+                            <th>Price / Unit (₹)</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="productsTableBody">
+                    </tbody>
+                </table>
+            </div>
+
+            <h3 class="sub-heading">Set or Update a Product Price</h3>
+            <p class="description">
+                Products registered before unit pricing was added need a price before they can be sold.
+            </p>
+            <form class="product-form" id="priceForm">
+                <div class="form-group">
+                    <label for="priceProductSelect">Product</label>
+                    <select id="priceProductSelect" required>
+                        <option value="">Select a product</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="productPriceValue">Unit Price (₹)</label>
+                    <input type="number" id="productPriceValue" min="0" step="0.01" placeholder="Enter price per unit" required>
+                </div>
+                <button type="submit">Save Unit Price</button>
+            </form>
+            <p id="priceMessage" class="form-message" role="status" aria-live="polite"></p>
+
+        </section>
+
+
+        <!-- Batch Management -->
+        <section class="section" id="batches">
+            <h2>Batch Management</h2>
+            <p class="description">
+                Manage manufacturing dates, expiry dates and batch numbers.
+            </p>
+
+            <form class="product-form" id="batchForm">
+                <div class="form-group">
+                    <label for="batchId">Batch ID</label>
+                    <input type="text" id="batchId" placeholder="Enter unique batch ID" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="batchProduct">Product</label>
+                    <select id="batchProduct" required>
+                        <option value="">Select a product</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="manufacturingDate">Manufacturing Date</label>
+                    <input type="date" id="manufacturingDate" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="expiryDate">Expiry Date</label>
+                    <input type="date" id="expiryDate" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="batchQuantity">Manufacturing Quantity</label>
+                    <input type="number" id="batchQuantity" min="1" step="1" placeholder="Enter whole number" required>
+                </div>
+
+                <button type="submit">Register Batch</button>
+            </form>
+            <p id="batchMessage" class="form-message" role="status" aria-live="polite"></p>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Batch ID</th>
+                            <th>Product Name</th>
+                            <th>Manufacturing Date</th>
+                            <th>Expiry Date</th>
+                            <th>Quantity</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="batchesTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+
+        <!-- Product Deliveries -->
+        <section class="section" id="deliver">
+            <h2>Deliver Products</h2>
+            <p class="description">
+                Record a delivery to a registered Seller. Delivery records do not change batch stock.
+            </p>
+
+            <form class="product-form" id="deliveryForm" novalidate>
+                <div class="form-group">
+                    <label for="deliverySellerId">Seller ID</label>
+                    <input type="text" id="deliverySellerId" placeholder="Enter a registered Seller ID" autocomplete="off" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="deliveryShopName">Seller Shop Name</label>
+                    <input type="text" id="deliveryShopName" placeholder="Matched shop name appears here" readonly>
+                    <small id="deliverySellerMatch" role="status" aria-live="polite"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="deliveryProduct">Product</label>
+                    <select id="deliveryProduct" required>
+                        <option value="">Select a product</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="deliveryBatch">Batch</label>
+                    <select id="deliveryBatch" required disabled>
+                        <option value="">Select a product first</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="deliveryQuantity">Delivery Quantity</label>
+                    <input type="number" id="deliveryQuantity" min="1" step="1" placeholder="Enter whole number" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Delivery Date</label>
+                    <p id="deliveryDate"></p>
+                </div>
+
+                <button type="submit" id="recordDeliveryButton">Record Delivery</button>
+            </form>
+            <p id="deliveryMessage" class="form-message" role="status" aria-live="polite"></p>
+
+            <h3 class="sub-heading">Delivery History</h3>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Delivery Date</th>
+                            <th>Seller ID</th>
+                            <th>Shop Name</th>
+                            <th>Product</th>
+                            <th>Batch ID</th>
+                            <th>Quantity</th>
+                        </tr>
+                    </thead>
+                    <tbody id="deliveryHistoryBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+
+        <!-- QR Codes -->
+        <section class="section" id="qr">
+            <h2>QR Code Management</h2>
+            <p class="description">
+                Generate a unique QR code for a registered product batch.
+            </p>
+
+            <form class="product-form" id="qrForm">
+                <div class="form-group">
+                    <label for="qrBatchSelect">Product Batch</label>
+                    <select id="qrBatchSelect" required>
+                        <option value="" selected disabled>Select a batch</option>
+                    </select>
+                </div>
+                <button type="submit" id="generateQrButton" disabled>Generate QR Code</button>
+            </form>
+            <p id="qrEmptyMessage" class="qr-empty-message">Register a batch to generate a QR code.</p>
+            <p id="qrMessage" class="form-message" role="status" aria-live="polite"></p>
+
+            <div id="qrResult" class="qr-result" hidden>
+                <div id="qrCode" role="img" aria-label="Generated batch QR code"></div>
+                <dl id="qrDetails" class="qr-details"></dl>
+                <button type="button" id="downloadQrButton" disabled>Download QR Code</button>
+            </div>
+        </section>
+        <!-- Ingredients & Nutrition -->
+<section class="section" id="ingredients">
+
+    <h2>Ingredients & Nutrition Information</h2>
+
+    <p class="description">
+        Enter information from the product label or verified manufacturer information. Do not estimate values.
+    </p>
+
+    <form class="product-form" id="nutritionForm">
+        <div class="form-group full-width">
+            <label for="nutritionProduct">Product</label>
+            <select id="nutritionProduct" required>
+                <option value="">Select a registered product</option>
+            </select>
+        </div>
+
+        <div class="form-group full-width">
+            <label for="nutritionIngredients">Ingredients List</label>
+            <textarea id="nutritionIngredients" placeholder="Enter ingredients from the product label"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="nutritionAdditives">Food Additives / INS Numbers</label>
+            <input type="text" id="nutritionAdditives" placeholder="Enter label-listed additives or INS numbers">
+        </div>
+
+        <div class="form-group">
+            <label for="nutritionServingSize">Serving Size</label>
+            <input type="text" id="nutritionServingSize" placeholder="Enter serving size from the label">
+        </div>
+
+        <div class="form-group">
+            <label for="nutritionCalories">Calories (kcal)</label>
+            <input type="number" id="nutritionCalories" min="0" step="any" placeholder="Enter calories">
+        </div>
+
+        <div class="form-group">
+            <label for="nutritionProtein">Protein (g)</label>
+            <input type="number" id="nutritionProtein" min="0" step="any" placeholder="Enter protein">
+        </div>
+
+        <div class="form-group">
+            <label for="nutritionCarbohydrates">Carbohydrates (g)</label>
+            <input type="number" id="nutritionCarbohydrates" min="0" step="any" placeholder="Enter carbohydrates">
+        </div>
+
+        <div class="form-group">
+            <label for="nutritionTotalFat">Total Fat (g)</label>
+            <input type="number" id="nutritionTotalFat" min="0" step="any" placeholder="Enter total fat">
+        </div>
+
+        <div class="form-group">
+            <label for="nutritionSaturatedFat">Saturated Fat (g)</label>
+            <input type="number" id="nutritionSaturatedFat" min="0" step="any" placeholder="Enter saturated fat">
+        </div>
+
+        <div class="form-group">
+            <label for="nutritionAddedSugar">Added Sugar (g)</label>
+            <input type="number" id="nutritionAddedSugar" min="0" step="any" placeholder="Enter added sugar">
+        </div>
+
+        <div class="form-group">
+            <label for="nutritionSodium">Sodium (mg)</label>
+            <input type="number" id="nutritionSodium" min="0" step="any" placeholder="Enter sodium">
+        </div>
+
+        <div class="form-group">
+            <label for="nutritionAllergens">Allergens</label>
+            <input type="text" id="nutritionAllergens" placeholder="Enter allergens stated on the label">
+        </div>
+
+        <button type="submit" id="saveNutritionButton" disabled>Save Ingredients & Nutrition</button>
+
+    </form>
+    <p id="nutritionMessage" class="form-message" role="status" aria-live="polite"></p>
+
+    <section id="nutritionPreview" class="nutrition-preview" hidden>
+        <h3>Saved Nutrition Preview</h3>
+        <p id="nutritionPreviewProduct" class="nutrition-preview-product"></p>
+        <p id="nutritionPreviewEmpty" class="nutrition-preview-empty">No nutrition information has been saved for this product.</p>
+        <dl id="nutritionPreviewDetails" class="nutrition-preview-details" hidden></dl>
+    </section>
+
+</section>
+
+<!-- Producer Profile -->
+<section class="section" id="profile">
+    <h2>My Profile</h2>
+    <p class="description">
+        Demo profile information is stored in this browser. Company registration and FSSAI numbers are not officially verified.
+    </p>
+
+    <form class="product-form" id="producerProfileForm" novalidate>
+        <div class="form-group">
+            <label for="profileCompanyName">Company / Manufacturer Name</label>
+            <input type="text" id="profileCompanyName" required disabled>
+        </div>
+
+        <div class="form-group">
+            <label for="profileOwnerName">Owner Name</label>
+            <input type="text" id="profileOwnerName" required disabled>
+        </div>
+
+        <div class="form-group">
+            <label for="profileProducerId">Producer ID</label>
+            <input type="text" id="profileProducerId" readonly>
+        </div>
+
+        <div class="form-group">
+            <label for="profileEmail">Email Address</label>
+            <input type="email" id="profileEmail" required disabled>
+        </div>
+
+        <div class="form-group">
+            <label for="profilePhone">Phone Number</label>
+            <input type="tel" id="profilePhone" inputmode="tel" maxlength="25" required disabled>
+        </div>
+
+        <div class="form-group full-width">
+            <label for="profileAddress">Company Address</label>
+            <textarea id="profileAddress" required disabled></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="profileCity">City</label>
+            <input type="text" id="profileCity" required disabled>
+        </div>
+
+        <div class="form-group">
+            <label for="profileState">State</label>
+            <input type="text" id="profileState" required disabled>
+        </div>
+
+        <div class="form-group">
+            <label for="profileRegistrationNumber">Company Registration Number (optional)</label>
+            <input type="text" id="profileRegistrationNumber" disabled>
+        </div>
+
+        <div class="form-group">
+            <label for="profileFssaiNumber">FSSAI License Number (optional)</label>
+            <input type="text" id="profileFssaiNumber" disabled>
+        </div>
+
+        <div class="profile-actions">
+            <button type="button" id="editProfileButton">Edit Profile</button>
+            <button type="submit" id="saveProfileButton" disabled>Save Changes</button>
+        </div>
+    </form>
+    <p id="profileMessage" class="form-message" role="status" aria-live="polite"></p>
+</section>
+
+
+        <footer>
+            © 2026 EcoTrack | Track Products. Protect Health. Reduce Waste.
+        </footer>
+
+
+    </main>
+
+    <script src="qrcode.min.js" defer></script>
+    <script src="auth.js" defer></script>
+    <script src="producer.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>Admin Dustbin Management | EcoTrack</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="admin.css">
+    <script src="qrcode.min.js" defer></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+    <script src="admin.js" defer></script>
+</head>
+<body>
+    <aside class="sidebar">
+        <h2>🌿 EcoTrack</h2>
+        <nav>
+            <a href="#dustbins">Dustbin Management</a>
+        </nav>
+        <a href="index.html" class="back-link">← Back to Home</a>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <h1>Admin Dustbin Management</h1>
+                <p>Register QR-coded dustbins, save map locations and manage their active status.</p>
+            </div>
+        </header>
+
+        <section class="panel" id="dustbins">
+            <h2>Register a Dustbin</h2>
+            <form id="dustbinForm" class="dustbin-form">
+                <div class="form-group">
+                    <label for="dustbinLocation">Location Name</label>
+                    <input id="dustbinLocation" type="text" maxlength="160" required>
+                </div>
+                <div class="form-group">
+                    <label for="dustbinWasteType">Waste Type</label>
+                    <select id="dustbinWasteType" required>
+                        <option value="">Select waste type</option>
+                        <option value="Plastic">Plastic</option>
+                        <option value="Paper">Paper</option>
+                        <option value="Organic">Organic</option>
+                        <option value="Metal">Metal</option>
+                        <option value="Glass">Glass</option>
+                        <option value="General">General</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="location-picker">
+                    <div class="location-picker-actions">
+                        <button type="button" id="useCurrentLocation" class="secondary-btn">Use Current Location</button>
+                        <p id="locationCoordinates" class="coordinates-message" role="status" aria-live="polite">
+                            Select a point on the map or use your current location.
+                        </p>
+                    </div>
+                    <div id="dustbinMap" class="map" role="application" aria-label="Select dustbin location on map"></div>
+                    <p id="dustbinMapStatus" class="map-status" role="status" aria-live="polite">Map tiles have not loaded yet.</p>
+                </div>
+                <button type="submit" class="primary-btn">Register Dustbin & Generate QR</button>
+            </form>
+            <p id="dustbinMessage" class="message" role="status" aria-live="polite"></p>
+
+            <section id="dustbinQrResult" class="qr-result" hidden>
+                <div>
+                    <h3 id="dustbinQrTitle">Dustbin QR Code</h3>
+                    <p id="dustbinQrDetails"></p>
+                    <div id="dustbinQrCode" class="qr-code" role="img" aria-label="Dustbin QR code"></div>
+                </div>
+                <button type="button" id="downloadDustbinQr" class="secondary-btn" disabled>Download QR Code</button>
+            </section>
+        </section>
+
+        <section class="panel">
+            <h2>Registered Dustbins</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Dustbin ID</th>
+                            <th>Location Name</th>
+                            <th>Coordinates</th>
+                            <th>Waste Type</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dustbinTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <footer>© 2026 EcoTrack | Track Products. Protect Health. Reduce Waste.</footer>
+    </main>
+</body>
+</html>

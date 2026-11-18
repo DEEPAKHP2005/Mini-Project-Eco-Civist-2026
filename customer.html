@@ -1,0 +1,595 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>Customer Dashboard | EcoTrack</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="customer.css">
+    <script src="qrcode.min.js" defer></script>
+    <script src="html5-qrcode.min.js" defer></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+    <script src="customer.js" defer></script>
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <h2>🌿 EcoTrack</h2>
+
+        <nav>
+            <a href="#dashboard" class="active">Dashboard</a>
+            <a href="#profile">My Profile</a>
+            <a href="#purchases">My Purchases</a>
+            <a href="#nutrition">Food Awareness</a>
+            <a href="#waste">Waste Tracking</a>
+            <a href="#score">Civic Score</a>
+        </nav>
+
+        <a href="index.html" class="logout">← Back to Home</a>
+
+    </aside>
+
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Header -->
+        <header class="topbar">
+
+            <div>
+                <h1>Customer Dashboard</h1>
+                <p>Track your purchases, understand food and reduce waste.</p>
+            </div>
+
+            <div class="profile">
+                <span>👤</span>
+                <div>
+                    <strong id="customerHeaderName">Customer</strong>
+                    <small>EcoTrack Member</small>
+                </div>
+            </div>
+
+        </header>
+
+
+        <!-- Dashboard Overview -->
+        <section id="dashboard">
+
+            <h2>Overview</h2>
+
+            <div class="stats">
+
+                <div class="stat-card">
+                    <h3>Total Purchases</h3>
+                    <h2 id="totalCustomerPurchases">0</h2>
+                    <p>Products purchased</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Monthly Purchases</h3>
+                    <h2 id="monthlyCustomerPurchases">0</h2>
+                    <p>Products this month</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Disposal Completed</h3>
+                    <h2 id="customerDisposalCount">0</h2>
+                    <p>Waste records submitted</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Civic Score</h3>
+                    <h2><span id="dashboardCivicScore">100</span>/100</h2>
+                    <p>Environmental contribution</p>
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- Customer Profile and QR -->
+        <section class="section" id="profile">
+
+            <h2>My Profile</h2>
+            <p id="customerProfileMessage" class="customer-message" role="status" aria-live="polite"></p>
+
+            <div id="customerProfileFormPanel" class="customer-profile-form-panel" hidden>
+                <h3 id="customerProfileFormTitle">Register Customer</h3>
+                <p class="description">Enter your name and email to create your local demo Customer profile.</p>
+
+                <form id="customerProfileForm" class="customer-profile-form">
+                    <div class="profile-form-fields">
+                        <div>
+                            <label for="customerProfileName">Full Name</label>
+                            <input id="customerProfileName" name="name" type="text" maxlength="100" autocomplete="name" required>
+                        </div>
+                        <div>
+                            <label for="customerProfileEmail">Email Address</label>
+                            <input id="customerProfileEmail" name="email" type="email" maxlength="254" autocomplete="email" required>
+                        </div>
+                    </div>
+                    <div class="profile-form-actions">
+                        <button type="submit" id="saveCustomerProfile" class="primary-btn">Register Customer</button>
+                        <button type="button" id="cancelCustomerProfileEdit" class="secondary-btn" hidden>Cancel</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="profile-container" id="customerProfileDisplay" hidden>
+
+                <div class="profile-details">
+
+                    <h3>Customer Information</h3>
+
+                    <p><strong>Name:</strong> <span id="customerName"></span></p>
+                    <p><strong>Customer ID:</strong> <span id="customerId"></span></p>
+                    <p><strong>Email:</strong> <span id="customerEmail"></span></p>
+                    <p><strong>Member Since:</strong> <span id="customerMemberSince"></span></p>
+                    <button type="button" id="editCustomerProfile" class="secondary-btn">Edit Profile</button>
+
+                </div>
+
+                <div class="qr-card">
+
+                    <h3>My Personal QR Code</h3>
+
+                    <div id="customerQrCode" class="qr-placeholder" role="img" aria-label="Personal Customer QR code"></div>
+
+                    <p id="customerQrMessage" role="status" aria-live="polite">
+                        Show this QR code to the seller during purchase.
+                    </p>
+
+                    <button type="button" id="downloadCustomerQr" class="primary-btn" disabled>Download QR Code</button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Purchase History -->
+        <section class="section" id="purchases">
+
+            <h2>My Purchase History</h2>
+
+            <p class="description">
+                Purchases shown here belong to the currently active demo Customer ID:
+                <strong id="customerPurchaseCustomerId">Loading...</strong>
+            </p>
+
+            <div class="purchase-history-filters">
+                <div>
+                    <label for="purchaseSearch">Search product name</label>
+                    <input id="purchaseSearch" type="search" placeholder="Search purchases" autocomplete="off">
+                </div>
+                <div>
+                    <label for="purchaseMonthFilter">Filter by purchase month</label>
+                    <input id="purchaseMonthFilter" type="month">
+                </div>
+            </div>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Product Name</th>
+                            <th>Product ID</th>
+                            <th>Batch ID</th>
+                            <th>Quantity</th>
+                            <th>Purchase Date</th>
+                            <th>Manufacturing Date</th>
+                            <th>Expiry Date</th>
+                            <th>Total Amount</th>
+                            <th>Expiry Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="customerPurchaseHistoryBody"></tbody>
+
+                </table>
+
+            </div>
+            <p id="customerPurchaseMessage" class="customer-message" role="status" aria-live="polite">
+                No purchases yet.
+            </p>
+
+
+            <!-- Monthly Purchases by Category -->
+            <div class="purchase-pattern" id="monthlyPurchasePattern">
+
+                <h3>Monthly Purchases by Product Category</h3>
+                <div id="monthlyPurchasePatternItems">
+                    <p>No purchases this month.</p>
+                </div>
+                <h3 class="monthly-top-products-heading">Most Purchased Products This Month</h3>
+                <div id="monthlyTopProducts">
+                    <p>No purchases this month.</p>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Food Awareness -->
+        <section class="section" id="nutrition">
+
+            <h2>Food Ingredients & Health Awareness</h2>
+
+            <p class="description">
+                Understand product ingredients, nutrition information,
+                food additives and allergens from the Producer's saved product information.
+            </p>
+
+            <div class="awareness-selector">
+                <label for="purchasedProductSelect">Select a purchased product</label>
+                <select id="purchasedProductSelect">
+                    <option value="">Loading purchased products...</option>
+                </select>
+            </div>
+            <p id="foodAwarenessMessage" class="awareness-message" role="status" aria-live="polite">
+                Select a purchased product to view its manufacturer-provided information.
+            </p>
+
+            <div class="food-container" id="foodAwarenessDetails" hidden>
+                <div class="food-card">
+                    <div class="food-icon" aria-hidden="true">🍽️</div>
+                    <h3 id="foodAwarenessProductName">Purchased product</h3>
+                    <p class="product-id">Product ID: <span id="foodAwarenessProductId"></span></p>
+                    <p class="product-id">Brand: <span id="foodAwarenessBrand"></span></p>
+                    <div class="food-details">
+                        <p><strong>Ingredients:</strong></p>
+                        <p id="foodIngredients"></p>
+                        <p><strong>Food additives / INS numbers:</strong></p>
+                        <p id="foodAdditives"></p>
+                        <ul id="foodAdditiveExplanations" class="additive-explanations"></ul>
+                        <p class="note">These are additive functions, not safety judgments. Unknown codes are left unexplained.</p>
+                        <p><strong>Allergens declared by manufacturer:</strong></p>
+                        <p id="foodAllergens" class="declared-allergens"></p>
+                    </div>
+                </div>
+
+                <div class="nutrition-card">
+                    <h3>Nutrition Information</h3>
+                    <p class="serving">Serving size: <strong id="foodServingSize"></strong></p>
+                    <div class="nutrition-row">
+                        <span>Calories (kcal)</span>
+                        <strong id="foodCalories"></strong>
+                    </div>
+                    <div class="nutrition-row">
+                        <span>Protein (g)</span>
+                        <strong id="foodProtein"></strong>
+                    </div>
+                    <div class="nutrition-row">
+                        <span>Carbohydrates (g)</span>
+                        <strong id="foodCarbohydrates"></strong>
+                    </div>
+                    <div class="nutrition-row">
+                        <span>Total fat (g)</span>
+                        <strong id="foodTotalFat"></strong>
+                    </div>
+                    <div class="nutrition-row">
+                        <span>Saturated fat (g)</span>
+                        <strong id="foodSaturatedFat"></strong>
+                    </div>
+                    <div class="nutrition-row">
+                        <span>Added sugar (g)</span>
+                        <strong id="foodAddedSugar"></strong>
+                    </div>
+                    <div class="nutrition-row">
+                        <span>Sodium (mg)</span>
+                        <strong id="foodSodium"></strong>
+                    </div>
+                    <p class="nutrition-explanation">
+                        Calories describe food energy. Protein supports growth and body maintenance; carbohydrates
+                        provide energy. Fat includes saturated fat, added sugar is sugar added during preparation,
+                        and sodium is a mineral commonly found in salt. Values are per serving as entered from the label.
+                    </p>
+
+                    <form id="consumptionForm" class="consumption-form">
+                        <h4>Estimate intake from confirmed consumption</h4>
+                        <label for="consumptionServings">Servings you confirm you consumed</label>
+                        <input id="consumptionServings" type="number" min="0.01" step="any" required>
+                        <label class="consumption-confirmation">
+                            <input id="confirmConsumption" type="checkbox" required>
+                            I confirm that I consumed this quantity.
+                        </label>
+                        <button type="submit" class="secondary-btn">Estimate Nutrition Intake</button>
+                    </form>
+                    <p id="consumptionMessage" class="awareness-message" role="status" aria-live="polite">
+                        Purchases are not treated as consumed. Confirm the quantity to estimate intake.
+                    </p>
+                    <dl id="foodIntakeEstimate" class="intake-estimate" hidden></dl>
+                    <p class="note">
+                        Information is supplied by the manufacturer. Check the product label for current details.
+                    </p>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- Waste Tracking -->
+        <section class="section" id="waste">
+
+            <h2>Plastic Waste Tracking</h2>
+
+            <p class="description">
+                Verify your purchased product and selected dustbin, then confirm disposal when you are near the dustbin.
+            </p>
+
+            <div class="waste-container">
+
+                <div class="waste-card">
+
+                    <div class="waste-icon">📦</div>
+
+                    <h3>Step 1: Product QR</h3>
+
+                    <p>
+                        Scan the Producer batch QR or enter a Batch ID from a purchase on this account.
+                    </p>
+
+                    <div class="waste-scan-box">
+                        <div id="wasteProductQrReader" aria-label="Purchased product batch QR reader"></div>
+                        <p id="wasteProductScannerPlaceholder">📷 Start the scanner to activate the camera.</p>
+                    </div>
+                    <div class="scanner-actions">
+                        <button type="button" id="startWasteProductScanner" class="primary-btn">Scan Product QR</button>
+                        <button type="button" id="stopWasteProductScanner" class="secondary-btn" disabled>Stop Scanner</button>
+                    </div>
+                    <p id="wasteProductScannerMessage" class="scanner-message" role="status" aria-live="polite">
+                        Scan a purchased batch QR or enter its Batch ID.
+                    </p>
+                    <div class="manual-entry">
+                        <label for="wasteBatchId">Batch ID or QR identifier</label>
+                        <div class="manual-entry-control">
+                            <input id="wasteBatchId" type="text" placeholder="e.g. BT001 or ECOTRACK:BATCH:BT001" autocomplete="off">
+                            <button type="button" id="verifyWasteBatch" class="primary-btn">Verify Product</button>
+                        </div>
+                    </div>
+                    <div id="wasteProductResult" class="waste-result" hidden>
+                        <h4>Purchased Product</h4>
+                        <p><strong>Product:</strong> <span id="wasteProductName"></span></p>
+                        <p><strong>Product ID:</strong> <span id="wasteProductId"></span></p>
+                        <p><strong>Batch ID:</strong> <span id="wasteVerifiedBatchId"></span></p>
+                        <p><strong>Remaining undisposed quantity:</strong> <span id="wasteRemainingQuantity"></span></p>
+                        <div class="form-group">
+                            <label for="wastePurchaseTransaction">Purchase transaction</label>
+                            <select id="wastePurchaseTransaction" disabled>
+                                <option value="">Verify a Product QR first</option>
+                            </select>
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <div class="waste-card">
+
+                    <div class="waste-icon">🗑️</div>
+
+                    <h3>Step 2: Dustbin QR</h3>
+
+                    <p>
+                        Scan an active dustbin QR registered by the Admin or enter its Dustbin ID.
+                    </p>
+
+                    <div class="waste-scan-box">
+                        <div id="wasteDustbinQrReader" aria-label="Registered dustbin QR reader"></div>
+                        <p id="wasteDustbinScannerPlaceholder">📷 Start the scanner to activate the camera.</p>
+                    </div>
+                    <div class="scanner-actions">
+                        <button type="button" id="startWasteDustbinScanner" class="primary-btn">Scan Dustbin QR</button>
+                        <button type="button" id="stopWasteDustbinScanner" class="secondary-btn" disabled>Stop Scanner</button>
+                    </div>
+                    <p id="wasteDustbinScannerMessage" class="scanner-message" role="status" aria-live="polite">
+                        Scan a registered dustbin QR or enter its Dustbin ID.
+                    </p>
+                    <div class="manual-entry">
+                        <label for="wasteDustbinId">Dustbin ID or QR identifier</label>
+                        <div class="manual-entry-control">
+                            <input id="wasteDustbinId" type="text" placeholder="e.g. DB001 or ECOTRACK:DUSTBIN:DB001" autocomplete="off">
+                            <button type="button" id="verifyWasteDustbin" class="primary-btn">Verify Dustbin</button>
+                        </div>
+                    </div>
+                    <div id="wasteDustbinResult" class="waste-result" hidden>
+                        <h4>Registered Dustbin</h4>
+                        <p><strong>Dustbin ID:</strong> <span id="wasteVerifiedDustbinId"></span></p>
+                        <p><strong>Location:</strong> <span id="wasteDustbinLocation"></span></p>
+                        <p><strong>Waste Type:</strong> <span id="wasteType"></span></p>
+                        <p id="wasteDustbinProximity" class="customer-message" role="status" aria-live="polite">
+                            Verify a purchased product and an active dustbin to check proximity.
+                        </p>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <section class="nearby-dustbins" aria-labelledby="nearbyDustbinsHeading">
+                <h3 id="nearbyDustbinsHeading" class="sub-heading">Find Nearby Dustbins</h3>
+                <p class="description">
+                    Explore active registered dustbins by waste type.
+                </p>
+                <div class="nearby-controls">
+                    <div class="nearby-filter">
+                        <label for="nearbyWasteType">Waste type to find</label>
+                        <select id="nearbyWasteType">
+                            <option value="all">All waste types</option>
+                            <option value="Plastic">Plastic</option>
+                            <option value="Paper">Paper</option>
+                            <option value="Organic">Organic</option>
+                            <option value="Metal">Metal</option>
+                            <option value="Glass">Glass</option>
+                            <option value="General">General</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <button type="button" id="findMyLocation" class="primary-btn">Find My Location</button>
+                </div>
+                <p id="nearbyDustbinsMessage" class="nearby-message" role="status" aria-live="polite">
+                    Choose a waste type and find your location to see suitable dustbins nearby.
+                </p>
+                <div id="nearbyDustbinsMap" class="map" role="application" aria-label="Map of active registered dustbins"></div>
+                <p id="nearbyMapStatus" class="map-status" role="status" aria-live="polite">Map tiles have not loaded yet.</p>
+                <div class="map-legend" aria-label="Map marker colors by waste type">
+                    <span><i style="--bin-color: #2563eb"></i>Plastic</span>
+                    <span><i style="--bin-color: #a16207"></i>Paper</span>
+                    <span><i style="--bin-color: #15803d"></i>Organic</span>
+                    <span><i style="--bin-color: #64748b"></i>Metal</span>
+                    <span><i style="--bin-color: #7c3aed"></i>Glass</span>
+                    <span><i style="--bin-color: #475569"></i>General</span>
+                    <span><i style="--bin-color: #db2777"></i>Other</span>
+                </div>
+                <ul id="nearbyDustbinsList" class="nearby-dustbin-list" aria-live="polite"></ul>
+                <p class="map-attribution-note">
+                    Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>.
+                    GPS and QR scans do not prove that disposal occurred.
+                </p>
+            </section>
+
+            <form id="disposalForm" class="disposal-form">
+                <div class="form-group">
+                    <label for="disposalQuantity">Quantity to dispose</label>
+                    <input id="disposalQuantity" type="number" min="1" step="1" required disabled>
+                </div>
+                <button type="submit" id="confirmDisposal" class="primary-btn" disabled>Confirm Disposal</button>
+            </form>
+            <p id="disposalMessage" class="customer-message" role="status" aria-live="polite">
+                Verify a purchased product batch and an active dustbin first.
+            </p>
+
+            <!-- Disposal History -->
+            <h3 class="sub-heading">My Disposal History</h3>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Product ID</th>
+                            <th>Purchase Transaction ID</th>
+                            <th>Batch ID</th>
+                            <th>Quantity</th>
+                            <th>Dustbin ID</th>
+                            <th>Location</th>
+                            <th>Waste Type</th>
+                            <th>Disposal Date</th>
+                            <th>Report Type</th>
+                            <th>Disposal Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="customerDisposalHistoryBody"></tbody>
+
+                </table>
+
+            </div>
+            <p class="note">
+                Older disposal records without a purchase transaction ID are matched to the oldest eligible purchase for the same Customer, product and batch. Their saved records are not changed.
+            </p>
+
+        </section>
+
+
+        <!-- Civic Score -->
+        <section class="section" id="score">
+
+            <h2>My Civic Score</h2>
+            <p id="civicScoreMessage" class="customer-message" role="status" aria-live="polite">
+                Every new Customer starts with 100 Civic Score points.
+            </p>
+
+            <div class="civic-score-layout">
+                <div class="civic-score-meter" role="meter" aria-label="Civic Score" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" aria-valuetext="100 out of 100">
+                    <div class="civic-score-track">
+                        <div id="civicScoreProgress" class="civic-score-progress"></div>
+                    </div>
+                    <div class="civic-score-value">
+                        <strong><span id="civicScoreValue">100</span><small> / 100</small></strong>
+                        <span id="civicScoreLevel" class="civic-score-level">Excellent Citizen</span>
+                    </div>
+                </div>
+
+                <div class="score-details">
+                    <h3>Environmental Responsibility</h3>
+                    <div class="score-item">
+                        <span>Total Purchased Packets</span>
+                        <strong id="civicPurchasedPackets">0</strong>
+                    </div>
+                    <div class="score-item">
+                        <span>On-time Disposal Quantity</span>
+                        <strong id="civicOnTimeDisposalQuantity">0</strong>
+                    </div>
+                    <div class="score-item">
+                        <span>Pending Disposal Quantity</span>
+                        <strong id="pendingDisposalUnits">0</strong>
+                    </div>
+                    <div class="score-item">
+                        <span>Overdue Disposal Quantity</span>
+                        <strong id="overdueDisposalUnits">0</strong>
+                    </div>
+                    <div class="score-item">
+                        <span>Points Deducted (Missed Disposal Reporting)</span>
+                        <strong id="totalCivicPointsDeducted">0</strong>
+                    </div>
+                    <div class="score-item">
+                        <span>Disposal Records</span>
+                        <strong id="customerScoreDisposals">0</strong>
+                    </div>
+                    <div class="score-item">
+                        <span>Purchases with Pending Disposal</span>
+                        <strong id="pendingDisposalCount">0</strong>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="sub-heading">Disposal Status & Upcoming Deadlines</h3>
+            <p class="note">
+                Disposal is allowed through the end of the product expiry date. Deductions are missed disposal reporting penalties, not proof of littering. Late reports do not erase an already-created penalty.
+            </p>
+            <ul id="pendingDisposalList" class="pending-disposal-list" aria-live="polite"></ul>
+
+            <h3 class="sub-heading">Missed Disposal Reporting Penalty History</h3>
+            <p class="note">
+                Each active penalty is linked to a purchase transaction. Admin reversals remain visible for transparency.
+            </p>
+            <div class="table-container">
+                <table class="civic-history-table">
+                    <thead>
+                        <tr>
+                            <th>Purchase Transaction</th>
+                            <th>Product</th>
+                            <th>Overdue Packets</th>
+                            <th>Expiry Deadline</th>
+                            <th>Points</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="customerCivicHistoryBody"></tbody>
+                </table>
+
+            </div>
+        </section>
+
+
+        <!-- Footer -->
+        <footer>
+            © 2026 EcoTrack | Track Products. Protect Health. Reduce Waste.
+        </footer>
+
+    </main>
+
+</body>
+</html>

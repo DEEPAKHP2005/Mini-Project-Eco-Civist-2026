@@ -1,0 +1,295 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seller Dashboard | EcoTrack</title>
+    <link rel="stylesheet" href="seller.css">
+    <script src="html5-qrcode.min.js" defer></script>
+    <script src="auth.js" defer></script>
+    <script src="seller.js" defer></script>
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <h2>🌿 EcoTrack</h2>
+
+        <nav>
+            <a href="#dashboard" class="active">Dashboard</a>
+            <a href="#deliveries">Received Products</a>
+            <a href="#purchase">New Purchase</a>
+            <a href="#stock">Stock Management</a>
+            <a href="#expiry">Expiry Monitoring</a>
+            <a href="#sales">Sales History</a>
+            <a href="#profile">My Profile</a>
+        </nav>
+
+        <a href="index.html" class="logout" data-logout>Logout</a>
+    </aside>
+
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Topbar -->
+        <header class="topbar">
+            <div>
+                <h1>Seller Dashboard</h1>
+                <p>Manage products, customers and product expiry.</p>
+            </div>
+
+            <div class="profile">
+                <span>👤</span>
+                <div>
+                    <strong id="sellerHeaderName">Seller</strong>
+                    <small>Shopkeeper</small>
+                </div>
+            </div>
+        </header>
+
+
+        <!-- Dashboard -->
+        <section id="dashboard">
+
+            <h2>Overview</h2>
+
+            <div class="stats">
+
+                <div class="stat-card">
+                    <h3>Total Products</h3>
+                    <h2 id="sellerTotalProducts">0</h2>
+                    <p>Units available in stock</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Today's Sales</h3>
+                    <h2 id="sellerTodaySales">0</h2>
+                    <p>Products sold today</p>
+                </div>
+
+                <div class="stat-card warning">
+                    <h3>Near Expiry</h3>
+                    <h2 id="sellerNearExpiry">0</h2>
+                    <p>Batches need attention</p>
+                </div>
+
+                <div class="stat-card danger">
+                    <h3>Expired Products</h3>
+                    <h2 id="sellerExpiredBatches">0</h2>
+                    <p>Not allowed for sale</p>
+                </div>
+
+            </div>
+            <p id="dashboardMessage" class="dashboard-message" role="status" aria-live="polite"></p>
+        </section>
+
+
+        <!-- Received Products -->
+        <section class="section" id="deliveries">
+            <h2>Received Products</h2>
+            <p class="description">
+                Product delivery records from Producers. These records are separate from stock and purchase tracking.
+            </p>
+            <p id="receivedDeliveriesMessage" class="dashboard-message" role="status" aria-live="polite"></p>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Delivery Date</th>
+                            <th>Producer ID</th>
+                            <th>Product</th>
+                            <th>Batch ID</th>
+                            <th>Quantity</th>
+                        </tr>
+                    </thead>
+                    <tbody id="receivedDeliveriesBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+
+        <!-- New Purchase -->
+        <section class="section" id="purchase">
+            <h2>New Purchase</h2>
+            <p class="description">
+                Verify a product batch, then verify the Customer before confirming the packet quantity.
+            </p>
+
+            <div class="scanner-container">
+                <div class="scanner-card">
+                    <div class="scanner-icon">📦</div>
+                    <h3>Product QR Scanner</h3>
+                    <p>Scan a batch QR code or enter a Batch ID to check product expiry.</p>
+                    <div class="scan-box">
+                        <div id="productQrReader" aria-label="Product QR code camera reader"></div>
+                        <p id="scannerPlaceholder">📷 Start the scanner to activate the camera.</p>
+                    </div>
+                    <div class="scanner-actions">
+                        <button type="button" id="startProductScanner" class="primary-btn">Scan Product QR</button>
+                        <button type="button" id="stopProductScanner" class="secondary-btn" disabled>Stop Scanner</button>
+                    </div>
+                    <p id="scannerMessage" class="scanner-message" role="status" aria-live="polite">
+                        Use the camera or enter a Batch ID below.
+                    </p>
+                    <div class="manual-entry">
+                        <label for="manualBatchId">Batch ID or QR identifier</label>
+                        <div class="manual-entry-control">
+                            <input type="text" id="manualBatchId" placeholder="e.g. BT001 or ECOTRACK:BATCH:BT001" autocomplete="off">
+                            <button type="button" id="verifyManualBatch" class="primary-btn">Verify Batch</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="scanner-card">
+                    <div class="scanner-icon">👤</div>
+                    <h3>Customer QR Scanner</h3>
+                    <p>Verify the Customer QR or ID after a product shows SELL ALLOWED.</p>
+                    <div class="scan-box">
+                        <div id="customerQrReader" aria-label="Customer QR code camera reader"></div>
+                        <p id="customerScannerPlaceholder">📷 Verify a sellable product batch first.</p>
+                    </div>
+                    <div class="scanner-actions">
+                        <button type="button" id="startCustomerScanner" class="primary-btn" disabled>Scan Customer QR</button>
+                        <button type="button" id="stopCustomerScanner" class="secondary-btn" disabled>Stop Scanner</button>
+                    </div>
+                    <p id="customerScannerMessage" class="scanner-message" role="status" aria-live="polite">
+                        Verify a sellable product batch before verifying a Customer.
+                    </p>
+                    <div class="manual-entry">
+                        <label for="manualCustomerId">Customer ID or QR identifier</label>
+                        <div class="manual-entry-control">
+                            <input type="text" id="manualCustomerId" placeholder="e.g. CU-... or ECOTRACK:CUSTOMER:CQR-..." autocomplete="off" disabled>
+                            <button type="button" id="verifyCustomerId" class="primary-btn" disabled>Verify Customer</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <p id="validationMessage" class="validation-message" role="status" aria-live="polite">
+                Scan a Product QR code or enter a Batch ID to begin.
+            </p>
+            <div id="validationResult" class="validation-card" hidden>
+                <div class="validation-details">
+                    <h3 id="resultProductName"></h3>
+                    <p>Product ID: <span id="resultProductId"></span></p>
+                    <p>Batch ID: <span id="resultBatchId"></span></p>
+                    <p>Expiry Date: <span id="resultExpiryDate"></span></p>
+                </div>
+                <span id="expiryStatus" class="status"></span>
+            </div>
+
+            <form class="purchase-form" id="purchaseForm" novalidate>
+                <input type="hidden" id="selectedBatchId">
+                <div class="form-group">
+                    <label for="purchaseCustomer">Verified Customer</label>
+                    <input type="text" id="purchaseCustomer" placeholder="Verify a Customer after product validation" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label for="purchaseQuantity">Number of Packets</label>
+                    <input type="number" id="purchaseQuantity" min="1" step="1" value="1" required>
+                </div>
+
+                <button type="submit" id="confirmPurchaseButton" class="primary-btn" disabled>
+                    Confirm Purchase
+                </button>
+                <p id="purchaseMessage" class="sale-validation-message" role="status" aria-live="polite">
+                    Verify a Customer ID and scan a non-expired product batch to continue.
+                </p>
+
+            </form>
+
+        </section>
+
+
+        <!-- Stock Management -->
+        <section class="section" id="stock">
+
+            <h2>Stock Management</h2>
+
+            <div class="table-container">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Product ID</th>
+                            <th>Product Name</th>
+                            <th>Batch ID</th>
+                            <th>Quantity</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="stockTableBody"></tbody>
+                </table>
+
+            </div>
+        </section>
+
+
+        <!-- Expiry Monitoring -->
+        <section class="section" id="expiry">
+
+            <h2>Expiry Monitoring</h2>
+
+            <div class="expiry-box">
+                <h3>⚠️ Expiry Alerts</h3>
+                <p><span id="expiryNearCount">0</span> batches are approaching their expiry dates.</p>
+                <p><span id="expiryExpiredCount">0</span> batches have expired and must not be sold.</p>
+            </div>
+
+        </section>
+
+
+        <!-- Sales History -->
+        <section class="section" id="sales">
+
+            <h2>Recent Sales History</h2>
+
+            <div class="table-container">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Transaction ID</th>
+                            <th>Customer ID</th>
+                            <th>Product</th>
+                            <th>Quantity</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="salesHistoryBody"></tbody>
+                </table>
+
+            </div>
+        </section>
+
+
+        <!-- Profile -->
+        <section class="section" id="profile">
+
+            <h2>Seller Profile</h2>
+
+            <div class="profile-card">
+                <h3>Shop Information</h3>
+                <p><strong>Seller Name:</strong> <span id="sellerProfileName">Seller</span></p>
+                <p><strong>Shop Name:</strong> <span id="sellerShopName">Green Mart</span></p>
+                <p><strong>Seller ID:</strong> <span id="sellerProfileId">Not assigned</span></p>
+                <p><strong>Location:</strong> <span id="sellerLocation">Bengaluru</span></p>
+            </div>
+
+        </section>
+
+
+        <footer>
+            © 2026 EcoTrack | Track Products. Protect Health. Reduce Waste.
+        </footer>
+
+    </main>
+
+</body>
+</html>

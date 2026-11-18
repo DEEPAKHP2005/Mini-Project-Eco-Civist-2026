@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | EcoTrack</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h2>🌱 EcoTrack</h2>
+        <nav>
+            <a href="index.html">Home</a>
+        </nav>
+    </header>
+
+    <main class="auth-page">
+        <section class="auth-card" aria-labelledby="authTitle">
+            <h1 id="authTitle">EcoTrack Account</h1>
+            <p class="auth-intro">Sign in or register a Producer or Seller business account.</p>
+
+            <label for="authRole">Role</label>
+            <select id="authRole">
+                <option value="Producer">Producer</option>
+                <option value="Seller">Seller</option>
+            </select>
+
+            <form id="loginForm" class="auth-form">
+                <h2>Login</h2>
+                <label for="loginIdentity">Email or Producer / Seller ID</label>
+                <input id="loginIdentity" type="text" autocomplete="username" required>
+                <label for="loginPassword">Password</label>
+                <input id="loginPassword" type="password" autocomplete="current-password" required>
+                <button type="submit">Login</button>
+            </form>
+
+            <form id="registerForm" class="auth-form">
+                <h2>Register</h2>
+                <p id="registrationAvailability" class="auth-hint"></p>
+                <label for="registerBusinessName">Business name</label>
+                <input id="registerBusinessName" type="text" maxlength="100" autocomplete="organization" required>
+                <label for="registerEmail">Email</label>
+                <input id="registerEmail" type="email" maxlength="254" autocomplete="email" required>
+                <label for="registerPassword">Password (at least 10 characters)</label>
+                <input id="registerPassword" type="password" minlength="10" autocomplete="new-password" required>
+                <label for="registerPasswordConfirm">Confirm password</label>
+                <input id="registerPasswordConfirm" type="password" minlength="10" autocomplete="new-password" required>
+                <button id="registerButton" type="submit">Create Account</button>
+            </form>
+            <p id="authMessage" class="auth-message" role="status" aria-live="polite"></p>
+            <a id="openDashboardLink" class="btn auth-dashboard-link" href="#" hidden>Open Dashboard</a>
+            <p class="auth-note">Business accounts and sessions are stored only in this browser.</p>
+        </section>
+    </main>
+    <script src="auth.js" defer></script>
+</body>
+</html>
